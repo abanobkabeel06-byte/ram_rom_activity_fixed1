@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نشاط تعليمي رقمي تفاعلي — الفرق بين RAM وROM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6fb;
+  --surface:#ffffff;
+  --surface-2:#f8fafc;
+  --tx:#0f172a;
+  --tx-2:#334155;
+  --mut:#64748b;
+  --pri:#4f46e5;
+  --pri-soft:rgba(79,70,229,.09);
+  --pri-bd:rgba(79,70,229,.25);
+  --rom:#059669;
+  --rom-soft:rgba(5,150,105,.1);
+  --rom-bd:rgba(5,150,105,.28);
+  --stg:#0284c7;
+  --stg-soft:rgba(2,132,199,.1);
+  --stg-bd:rgba(2,132,199,.28);
+  --bad:#dc2626;
+  --bad-soft:rgba(220,38,38,.09);
+  --bad-bd:rgba(220,38,38,.3);
+  --bd:#e2e8f0;
+  --shadow:0 8px 28px -8px rgba(15,23,42,.08);
+  --radius:16px;
+}
+:root[data-theme="dark"]{
+  --bg:#070b14;
+  --surface:#0f1624;
+  --surface-2:#151e30;
+  --tx:#f8fafc;
+  --tx-2:#cbd5e1;
+  --mut:#94a3b8;
+  --pri:#6366f1;
+  --pri-soft:rgba(99,102,241,.16);
+  --pri-bd:rgba(99,102,241,.38);
+  --rom:#10b981;
+  --rom-soft:rgba(16,185,129,.15);
+  --rom-bd:rgba(16,185,129,.38);
+  --stg:#38bdf8;
+  --stg-soft:rgba(56,189,248,.14);
+  --stg-bd:rgba(56,189,248,.35);
+  --bad:#f87171;
+  --bad-soft:rgba(248,113,113,.14);
+  --bad-bd:rgba(248,113,113,.35);
+  --bd:#1e293b;
+  --shadow:0 12px 32px -8px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  background:var(--bg);
+  color:var(--tx);
+  font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;
+  line-height:1.75;
+}
+.container{width:100%;max-width:980px;margin:0 auto;padding:0 20px}
+.en{font-family:'Inter',sans-serif}
+.mono{font-family:'JetBrains Mono',monospace}
+.ico{width:18px;height:18px;display:inline-block;vertical-align:middle;flex-shrink:0}
+
+/* Top Bar */
+header{
+  background:var(--surface);
+  border-bottom:1px solid var(--bd);
+  position:sticky;
+  top:0;
+  z-index:40;
+}
+.head-in{
+  height:66px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{
+  width:40px;height:40px;border-radius:11px;
+  background:linear-gradient(135deg,#4f46e5,#0ea5e9);
+  color:#fff;display:grid;place-items:center;
+}
+.brand strong{display:block;font-size:1rem;line-height:1.25}
+.brand small{display:block;font-size:.75rem;color:var(--mut)}
+.head-right{display:flex;align-items:center;gap:10px}
+.score-pill{
+  padding:6px 14px;border-radius:999px;
+  background:var(--pri-soft);border:1px solid var(--pri-bd);
+  color:var(--pri);font-weight:700;font-size:.82rem;
+}
+.theme-btn{
+  width:38px;height:38px;border-radius:10px;
+  border:1px solid var(--bd);background:var(--surface-2);
+  color:var(--tx-2);display:grid;place-items:center;cursor:pointer;
+}
+.theme-btn:hover{border-color:var(--pri);color:var(--pri)}
+
+/* Hero */
+.hero{
+  background:#090e1c;
+  color:#fff;
+  padding:36px 0;
+  border-bottom:1px solid rgba(255,255,255,.08);
+  position:relative;
+  overflow:hidden;
+}
+.hero::before{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 55% 75% at 15% 20%,rgba(79,70,229,.35),transparent 65%),
+    radial-gradient(ellipse 50% 65% at 88% 85%,rgba(5,150,105,.24),transparent 65%),
+    linear-gradient(rgba(148,163,184,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(148,163,184,.06) 1px,transparent 1px);
+  background-size:auto,auto,32px 32px,32px 32px;
+  pointer-events:none;
+}
+.hero-in{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.hero-tag{
+  display:inline-block;padding:4px 12px;border-radius:999px;
+  background:rgba(99,102,241,.2);border:1px solid rgba(129,140,248,.4);
+  color:#c7d2fe;font-size:.76rem;font-weight:600;margin-bottom:10px;
+}
+.hero h1{margin:0 0 6px;font-size:1.75rem;line-height:1.3}
+.hero p{margin:0;color:#cbd5e1;font-size:.93rem;max-width:640px}
+
+/* Main */
+main{flex:1;padding:28px 0 54px}
+
+/* Tabs */
+.tabs{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-bottom:22px;
+}
+.tab-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:15px 18px;border-radius:14px;
+  border:1.5px solid var(--bd);background:var(--surface);
+  color:var(--tx-2);font:inherit;font-weight:700;font-size:.94rem;
+  cursor:pointer;text-align:right;transition:all .18s;
+  box-shadow:var(--shadow);
+}
+.tab-btn small{display:block;font-weight:500;font-size:.78rem;color:var(--mut)}
+.tab-btn.active{border-color:var(--pri);background:var(--pri-soft);color:var(--pri)}
+.tab-badge{
+  font-family:'JetBrains Mono',monospace;font-size:.78rem;
+  padding:4px 10px;border-radius:999px;
+  background:var(--surface-2);border:1px solid var(--bd);color:var(--tx);
+}
+.tab-btn.active .tab-badge{background:var(--pri);color:#fff;border-color:var(--pri)}
+
+/* Progress Bar */
+.prog-panel{
+  background:var(--surface);border:1px solid var(--bd);
+  border-radius:var(--radius);padding:16px 20px;margin-bottom:20px;
+  box-shadow:var(--shadow);
+}
+.prog-top{display:flex;justify-content:space-between;font-size:.84rem;font-weight:600;margin-bottom:9px;color:var(--tx-2)}
+.prog-bar{height:8px;border-radius:99px;background:var(--surface-2);border:1px solid var(--bd);overflow:hidden}
+.prog-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pri),var(--rom));transition:width .35s ease}
+
+/* Activity Card */
+.stage{
+  background:var(--surface);border:1px solid var(--bd);
+  border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);
+}
+.card-meta{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-bottom:16px;flex-wrap:wrap;
+}
+.step-chip{
+  font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:600;
+  color:var(--pri);background:var(--pri-soft);border:1px solid var(--pri-bd);
+  padding:4px 11px;border-radius:8px;
+}
+.prompt-box{
+  padding:24px;border-radius:14px;
+  background:var(--surface-2);border:1px solid var(--bd);
+  font-size:1.12rem;font-weight:700;color:var(--tx);
+  margin-bottom:22px;line-height:1.7;
+}
+.choices-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+}
+.choices-col{
+  display:grid;
+  gap:10px;
+}
+.choice-btn{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  padding:16px 14px;border-radius:13px;
+  border:1.5px solid var(--bd);background:var(--surface);
+  color:var(--tx);font:inherit;font-weight:700;font-size:.95rem;
+  cursor:pointer;transition:all .16s ease;
+}
+.choice-btn.row-opt{
+  flex-direction:row;justify-content:space-between;text-align:right;padding:13px 16px;
+}
+.choice-btn small{font-size:.76rem;color:var(--mut);font-weight:500}
+.choice-btn:hover:not(:disabled){transform:translateY(-2px);border-color:var(--pri);background:var(--pri-soft)}
+.choice-btn.ram:hover:not(:disabled){border-color:var(--pri);background:var(--pri-soft);color:var(--pri)}
+.choice-btn.rom:hover:not(:disabled){border-color:var(--rom);background:var(--rom-soft);color:var(--rom)}
+.choice-btn.stg:hover:not(:disabled){border-color:var(--stg);background:var(--stg-soft);color:var(--stg)}
+.choice-btn:disabled{cursor:default;opacity:.85}
+.choice-btn.ok{border-color:var(--rom)!important;background:var(--rom-soft)!important;color:var(--rom)!important;opacity:1}
+.choice-btn.bad{border-color:var(--bad)!important;background:var(--bad-soft)!important;color:var(--bad)!important;opacity:1}
+
+.feedback{
+  margin-top:18px;padding:16px 18px;border-radius:12px;
+  border-right:4px solid var(--pri);background:var(--surface-2);
+  display:none;
+}
+.feedback.show{display:block;animation:fadeUp .2s ease}
+.feedback.ok{border-right-color:var(--rom);background:var(--rom-soft)}
+.feedback.bad{border-right-color:var(--bad);background:var(--bad-soft)}
+.feedback strong{display:block;font-size:.96rem;margin-bottom:4px}
+.feedback p{margin:0;font-size:.9rem;color:var(--tx-2)}
+
+.stage-foot{
+  margin-top:22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 22px;border-radius:10px;border:1px solid transparent;
+  font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .16s;
+}
+.btn-pri{background:var(--pri);color:#fff}
+.btn-pri:hover{filter:brightness(1.08)}
+.btn-pri:disabled{opacity:.45;cursor:not-allowed}
+.btn-out{background:var(--surface-2);color:var(--tx-2);border-color:var(--bd)}
+.btn-out:hover{border-color:var(--pri);color:var(--pri)}
+
+/* Summary Dashboard */
+.summary{
+  text-align:center;
+  padding:18px 10px;
+}
+.summary-circle{
+  width:112px;height:112px;border-radius:50%;
+  margin:0 auto 16px;
+  background:var(--rom-soft);border:3px solid var(--rom);
+  display:grid;place-items:center;
+  font-family:'Inter',sans-serif;font-size:1.7rem;font-weight:700;color:var(--rom);
+}
+.summary h2{margin:0 0 8px;font-size:1.45rem}
+.summary p{margin:0 auto 22px;max-width:520px;color:var(--mut)}
+.summary-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+  max-width:620px;margin:0 auto 24px;
+}
+.s-box{
+  padding:14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--bd);
+}
+.s-box strong{display:block;font-family:'Inter',sans-serif;font-size:1.25rem;color:var(--tx)}
+.s-box span{font-size:.78rem;color:var(--mut)}
+
+footer{
+  background:var(--surface);border-top:1px solid var(--bd);
+  padding:18px 0;text-align:center;color:var(--mut);font-size:.82rem;
+}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (max-width:720px){
+  .tabs,.choices-grid,.summary-grid{grid-template-columns:1fr}
+  .stage{padding:20px 16px}
+  .hero h1{font-size:1.4rem}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="container head-in">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+      </div>
+      <div>
+        <strong>النشاط التعليمي الرقمي التفاعلي</strong>
+        <small>الفرق بين الذاكرة العشوائية (RAM) وذاكرة القراءة فقط (ROM)</small>
+      </div>
+    </div>
+    <div class="head-right">
+      <span class="score-pill" id="globalScore">الدرجة: 0 / 15</span>
+      <button class="theme-btn" id="themeBtn" type="button" title="تبديل المظهر" aria-label="تبديل المظهر"></button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container hero-in">
+    <div>
+      <span class="hero-tag">تطبيق استراتيجية تعليم الأقران — Peer Instruction</span>
+      <h1>مختبر التمييز التفاعلي: RAM مقابل ROM</h1>
+      <p>صنّف الخصائص التقنية بدقة وشخّص المواقف الحاسوبية الواقعية لتتحقق من إتقانك للفروق الجوهرية بين الذاكرة المؤقتة والدائمة ووحدة التخزين.</p>
+    </div>
+    <button class="btn btn-out" id="resetAllBtn" type="button" style="background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.2)">إعادة النشاط من البداية</button>
+  </div>
+</section>
+
+<main class="container">
+  <div class="tabs">
+    <button class="tab-btn active" id="tab1" type="button">
+      <span>التحدي الأول: تصنيف الخصائص<small>صنّف 10 بطاقات بين RAM وROM والتخزين</small></span>
+      <span class="tab-badge" id="t1Badge">0 / 10</span>
+    </button>
+    <button class="tab-btn" id="tab2" type="button">
+      <span>التحدي الثاني: تشخيص المواقف<small>حلّل 5 مشكلات حاسوبية واقعية</small></span>
+      <span class="tab-badge" id="t2Badge">0 / 5</span>
+    </button>
+  </div>
+
+  <div class="prog-panel">
+    <div class="prog-top">
+      <span id="progLabel">التقدم الكلي في النشاط</span>
+      <span class="mono" id="progPct">0%</span>
+    </div>
+    <div class="prog-bar"><i id="progFill"></i></div>
+  </div>
+
+  <div class="stage" id="stage"></div>
+</main>
+
+<footer>
+  <div class="container">إعداد الطالب: أبانوب قبيل رمزي بطرس — الفرقة الرابعة حاسب آلي  |  نشاط تعليمي رقمي تفاعلي</div>
+</footer>
+
+<script>
+var CLASSIFY_ITEMS = [
+  {text:"تفقد جميع البيانات المخزنة بداخلها فور انقطاع التيار الكهربائي.", ans:"ram", exp:"ذاكرة RAM متطايرة (Volatile)، لذا تُمحى محتوياتها لحظة انقطاع الكهرباء."},
+  {text:"تحتفظ بتعليمات الإقلاع الأساسية (BIOS / UEFI) بشكل دائم.", ans:"rom", exp:"ذاكرة ROM غير متطايرة ومخصصة لتخزين برمجيات بدء التشغيل الثابتة."},
+  {text:"تُخزَّن عليها ملفات الفيديوهات والصور والمستندات المحفوظة لسنوات.", ans:"stg", exp:"حفظ الملفات الشخصية طويل الأمد يتم في وحدات التخزين الثانوي (HDD/SSD)."},
+  {text:"زيادتها من 8GB إلى 16GB تحسّن سلاسة فتح عدة برامج وتبويبات في آنٍ واحد.", ans:"ram", exp:"سعة RAM تتحكم مباشرة في كفاءة تعدد المهام وتشغيل البرامج النشطة."},
+  {text:"لا يُسمح للمستخدم العادي بالكتابة عليها أو حذف محتواها في الاستخدام اليومي.", ans:"rom", exp:"صُممت ROM للقراءة فقط في الاستخدام الاعتيادي لحماية تعليمات الإقلاع من التلف."},
+  {text:"يتم تحميل نسخة من نظام التشغيل والتطبيقات المفتوحة إليها أثناء العمل.", ans:"ram", exp:"يعمل المعالج مباشرة مع البيانات والبرامج النشطة المحمّلة داخل RAM لسرعتها الفائقة."},
+  {text:"تعمل في اللحظة الأولى بعد الضغط على زر التشغيل لإجراء فحص العتاد (POST).", ans:"rom", exp:"تبدأ ROM عملية فحص المكونات وإقلاع النظام قبل أن تتولى RAM بقية العمل."},
+  {text:"حذف 50 جيجابايت من الألعاب والملفات يوفّر مساحة فارغة بداخلها.", ans:"stg", exp:"حذف الملفات يحرّر مساحة في القرص الصلب أو SSD وليس في ذاكرة RAM."},
+  {text:"تتميز بسعة نموذجية صغيرة جداً (بضعة ميجابايت) لأنها تحفظ تعليمات ثابتة فقط.", ans:"rom", exp:"لا تحتاج ROM لسعات ضخمة لأن مهمتها محصورة في البرمجيات الثابتة للإقلاع."},
+  {text:"تُشبَّه بسطح المكتب الذي توضع عليه الأدوات والكتب المستخدمة حالياً فقط.", ans:"ram", exp:"هذا التشبيه يوضح أن RAM مساحة عمل نشطة ومؤقتة أثناء التشغيل فقط."}
+];
+
+var SCENARIO_ITEMS = [
+  {
+    q:"موقف (1): كنت تعدّل عرضاً تقديمياً لمدة نصف ساعة دون حفظ، فانقطعت الكهرباء وعند عودتها اختفت التعديلات. أي مكوّن كان يحتفظ بتعديلاتك قبل الانقطاع؟",
+    opts:["ذاكرة القراءة فقط (ROM)","الذاكرة العشوائية (RAM)","القرص الصلب (HDD/SSD)"],
+    ans:1,
+    exp:"التعديلات غير المحفوظة تبقى في RAM المتطايرة؛ ولتجنب فقدانها يجب حفظها على وحدة التخزين الدائم."
+  },
+  {
+    q:"موقف (2): ضغط مستخدم على زر التشغيل، لكن شريحة الـ BIOS تالفة تماماً. ما النتيجة المتوقعة؟",
+    opts:["يتعذر إقلاع الجهاز وفحص مكوناته الأساسية","يعمل ويندوز طبيعياً لكن بسرعة أبطأ","تتولى الـ RAM مهمة الإقلاع تلقائياً"],
+    ans:0,
+    exp:"تعليمات BIOS محفوظة في ROM، وتلفها يمنع تنفيذ فحص البدء (POST) وتحميل نظام التشغيل."
+  },
+  {
+    q:"موقف (3): مصمم جرافيك يفتح برنامج Photoshop مع 25 تبويباً في المتصفح فيتجمّد جهازه باستمرار. ما الحل الأنسب؟",
+    opts:["ترقية سعة ذاكرة ROM","ترقية سعة ذاكرة RAM","حذف صور قديمة من سطح المكتب"],
+    ans:1,
+    exp:"البرامج المفتوحة تستهلك الذاكرة العشوائية RAM؛ لذا فإن زيادتها تحل اختناق تعدد المهام مباشرة."
+  },
+  {
+    q:"موقف (4): قال زميلك إن هاتفه يحتوي على مساحة تخزين 256GB، إذن يمتلك 256GB من الـ RAM. ما التصحيح العلمي؟",
+    opts:["كلامه صحيح تماماً","256GB هي سعة التخزين الدائم للملفات وليست سعة RAM","256GB هي سعة شريحة ROM فقط"],
+    ans:1,
+    exp:"التخزين الدائم لحفظ الصور والتطبيقات يختلف تماماً عن الـ RAM التي تتراوح عادة بين 4GB و16GB."
+  },
+  {
+    q:"موقف (5): أُغلق الحاسب بشكل سليم وفُصل من الكهرباء لأسبوع كامل، وعند تشغيله تذكّر إعدادات الإقلاع الأساسية. ما السبب؟",
+    opts:["بقاء البيانات في RAM طوال الأسبوع","حفظ تعليمات الإقلاع في ذاكرة ROM غير المتطايرة","تحميلها تلقائياً من الإنترنت لحظة الضغط على الزر"],
+    ans:1,
+    exp:"ذاكرة ROM غير متطايرة (Non-Volatile)، لذا تحتفظ بتعليماتها الأساسية مهما طالت مدة فصل الكهرباء."
+  }
+];
+
+var mode = 1;
+var cIdx = 0, sIdx = 0;
+var cAns = {}, sAns = {};
+
+var sunIco = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+var moonIco = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+function updateThemeIcon(){
+  var dark = document.documentElement.getAttribute("data-theme") === "dark";
+  document.getElementById("themeBtn").innerHTML = dark ? sunIco : moonIco;
+}
+document.getElementById("themeBtn").onclick = function(){
+  var dark = document.documentElement.getAttribute("data-theme") === "dark";
+  document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+  updateThemeIcon();
+};
+
+function calcStats(){
+  var cDone = Object.keys(cAns).length;
+  var sDone = Object.keys(sAns).length;
+  var cRight = 0, sRight = 0;
+  CLASSIFY_ITEMS.forEach(function(it, i){ if(cAns[i] === it.ans) cRight++; });
+  SCENARIO_ITEMS.forEach(function(it, i){ if(sAns[i] === it.ans) sRight++; });
+  return {
+    cDone: cDone, sDone: sDone,
+    cRight: cRight, sRight: sRight,
+    totalDone: cDone + sDone,
+    totalRight: cRight + sRight,
+    total: CLASSIFY_ITEMS.length + SCENARIO_ITEMS.length
+  };
+}
+
+function updateHeader(){
+  var st = calcStats();
+  document.getElementById("globalScore").textContent = "الدرجة: " + st.totalRight + " / " + st.total;
+  document.getElementById("t1Badge").textContent = st.cDone + " / " + CLASSIFY_ITEMS.length;
+  document.getElementById("t2Badge").textContent = st.sDone + " / " + SCENARIO_ITEMS.length;
+  var pct = Math.round((st.totalDone / st.total) * 100);
+  document.getElementById("progPct").textContent = pct + "%";
+  document.getElementById("progFill").style.width = pct + "%";
+  document.getElementById("tab1").classList.toggle("active", mode === 1);
+  document.getElementById("tab2").classList.toggle("active", mode === 2);
+}
+
+function renderSummary(){
+  var st = calcStats();
+  var pct = Math.round((st.totalRight / st.total) * 100);
+  var msg = pct >= 85 ? "إتقان ممتاز! تميّز بدقة عالية بين الذاكرة العشوائية وذاكرة القراءة فقط ووحدات التخزين."
+          : pct >= 65 ? "أداء جيد جداً! راجع التغذية الراجعة للمواقف التي أخطأت فيها لتصل للإتقان الكامل."
+          : "محاولة جيدة، يُنصح بمراجعة جدول المقارنة وإعادة التحدي لترسيخ المفاهيم.";
+  document.getElementById("stage").innerHTML =
+    '<div class="summary">' +
+      '<div class="summary-circle">' + pct + '%</div>' +
+      '<h2>تم إتمام النشاط التعليمي الرقمي</h2>' +
+      '<p>' + msg + '</p>' +
+      '<div class="summary-grid">' +
+        '<div class="s-box"><strong>' + st.cRight + ' / 10</strong><span>تحدي التصنيف</span></div>' +
+        '<div class="s-box"><strong>' + st.sRight + ' / 5</strong><span>تشخيص المواقف</span></div>' +
+        '<div class="s-box"><strong>' + st.totalRight + ' / 15</strong><span>المجموع الكلي</span></div>' +
+      '</div>' +
+      '<button class="btn btn-pri" type="button" data-action="reset">إعادة النشاط مرة أخرى</button>' +
+    '</div>';
+}
+
+function render(){
+  updateHeader();
+  var st = calcStats();
+  if(st.totalDone === st.total && ((mode === 1 && cIdx >= CLASSIFY_ITEMS.length) || (mode === 2 && sIdx >= SCENARIO_ITEMS.length))){
+    renderSummary();
+    return;
+  }
+
+  var stage = document.getElementById("stage");
+  if(mode === 1){
+    if(cIdx >= CLASSIFY_ITEMS.length) cIdx = CLASSIFY_ITEMS.length - 1;
+    var item = CLASSIFY_ITEMS[cIdx];
+    var picked = cAns[cIdx];
+    var isDone = picked !== undefined;
+    var isOk = picked === item.ans;
+
+    var btns = [
+      {id:"ram", label:"الذاكرة العشوائية (RAM)", sub:"مؤقتة — متطايرة", cls:"ram"},
+      {id:"rom", label:"ذاكرة القراءة فقط (ROM)", sub:"دائمة — للإقلاع", cls:"rom"},
+      {id:"stg", label:"وحدة التخزين (HDD / SSD)", sub:"تخزين الملفات الدائم", cls:"stg"}
+    ].map(function(b){
+      var cls = "choice-btn " + b.cls;
+      if(isDone){
+        if(b.id === item.ans) cls += " ok";
+        else if(b.id === picked) cls += " bad";
+      }
+      return '<button type="button" class="' + cls + '" ' + (isDone ? 'disabled' : '') + ' data-classify="' + b.id + '">' +
+        '<span>' + b.label + '</span><small>' + b.sub + '</small></button>';
+    }).join("");
+
+    var nextLabel = cIdx < CLASSIFY_ITEMS.length - 1 ? "البطاقة التالية" : (st.sDone < SCENARIO_ITEMS.length ? "الانتقال لتشخيص المواقف" : "عرض النتيجة النهائية");
+
+    stage.innerHTML =
+      '<div class="card-meta"><span class="step-chip">CARD ' + (cIdx + 1) + ' / ' + CLASSIFY_ITEMS.length + '</span><span style="font-size:.82rem;color:var(--mut)">اختر التصنيف الصحيح للعبارة التالية:</span></div>' +
+      '<div class="prompt-box">' + item.text + '</div>' +
+      '<div class="choices-grid">' + btns + '</div>' +
+      '<div class="feedback ' + (isDone ? ('show ' + (isOk ? 'ok' : 'bad')) : '') + '">' +
+        '<strong>' + (isOk ? 'إجابة صحيحة' : 'إجابة غير دقيقة') + '</strong>' +
+        '<p>' + item.exp + '</p>' +
+      '</div>' +
+      '<div class="stage-foot">' +
+        '<button class="btn btn-out" type="button" ' + (cIdx === 0 ? 'disabled' : '') + ' data-action="prev">السابق</button>' +
+        '<button class="btn btn-pri" type="button" ' + (!isDone ? 'disabled' : '') + ' data-action="next">' + nextLabel + '</button>' +
+      '</div>';
+  } else {
+    if(sIdx >= SCENARIO_ITEMS.length) sIdx = SCENARIO_ITEMS.length - 1;
+    var sc = SCENARIO_ITEMS[sIdx];
+    var sp = sAns[sIdx];
+    var sDone = sp !== undefined;
+    var sOk = sp === sc.ans;
+    var letters = ["أ","ب","ج"];
+
+    var optsHtml = sc.opts.map(function(txt, j){
+      var cls = "choice-btn row-opt";
+      if(sDone){
+        if(j === sc.ans) cls += " ok";
+        else if(j === sp) cls += " bad";
+      }
+      return '<button type="button" class="' + cls + '" ' + (sDone ? 'disabled' : '') + ' data-scenario="' + j + '">' +
+        '<span>' + letters[j] + ') ' + txt + '</span></button>';
+    }).join("");
+
+    var nextLabel2 = sIdx < SCENARIO_ITEMS.length - 1 ? "الموقف التالي" : (st.cDone < CLASSIFY_ITEMS.length ? "العودة لتحدي التصنيف" : "عرض النتيجة النهائية");
+
+    stage.innerHTML =
+      '<div class="card-meta"><span class="step-chip">SCENARIO ' + (sIdx + 1) + ' / ' + SCENARIO_ITEMS.length + '</span><span style="font-size:.82rem;color:var(--mut)">اختر التشخيص العلمي الأدق:</span></div>' +
+      '<div class="prompt-box">' + sc.q + '</div>' +
+      '<div class="choices-col">' + optsHtml + '</div>' +
+      '<div class="feedback ' + (sDone ? ('show ' + (sOk ? 'ok' : 'bad')) : '') + '">' +
+        '<strong>' + (sOk ? 'تشخيص صحيح' : 'تشخيص غير دقيق') + '</strong>' +
+        '<p>' + sc.exp + '</p>' +
+      '</div>' +
+      '<div class="stage-foot">' +
+        '<button class="btn btn-out" type="button" ' + (sIdx === 0 ? 'disabled' : '') + ' data-action="prev">السابق</button>' +
+        '<button class="btn btn-pri" type="button" ' + (!sDone ? 'disabled' : '') + ' data-action="next">' + nextLabel2 + '</button>' +
+      '</div>';
+  }
+}
+
+function resetAll(){
+  cAns = {}; sAns = {}; cIdx = 0; sIdx = 0; mode = 1; render();
+}
+
+document.getElementById("stage").addEventListener("click", function(e){
+  var cBtn = e.target.closest("[data-classify]");
+  if(cBtn){ cAns[cIdx] = cBtn.dataset.classify; render(); return; }
+  var sBtn = e.target.closest("[data-scenario]");
+  if(sBtn){ sAns[sIdx] = Number(sBtn.dataset.scenario); render(); return; }
+  var aBtn = e.target.closest("[data-action]");
+  if(aBtn){
+    var act = aBtn.dataset.action;
+    if(act === "reset"){ resetAll(); return; }
+    if(act === "prev"){
+      if(mode === 1 && cIdx > 0){ cIdx--; render(); }
+      else if(mode === 2 && sIdx > 0){ sIdx--; render(); }
+      return;
+    }
+    if(act === "next"){
+      var st = calcStats();
+      if(mode === 1){
+        if(cIdx < CLASSIFY_ITEMS.length - 1){ cIdx++; render(); }
+        else if(st.sDone < SCENARIO_ITEMS.length){ mode = 2; render(); }
+        else { cIdx = CLASSIFY_ITEMS.length; renderSummary(); }
+      } else {
+        if(sIdx < SCENARIO_ITEMS.length - 1){ sIdx++; render(); }
+        else if(st.cDone < CLASSIFY_ITEMS.length){ mode = 1; render(); }
+        else { sIdx = SCENARIO_ITEMS.length; renderSummary(); }
+      }
+    }
+  }
+});
+
+document.getElementById("tab1").onclick = function(){ mode = 1; if(cIdx >= CLASSIFY_ITEMS.length) cIdx = 0; render(); };
+document.getElementById("tab2").onclick = function(){ mode = 2; if(sIdx >= SCENARIO_ITEMS.length) sIdx = 0; render(); };
+document.getElementById("resetAllBtn").onclick = resetAll;
+
+updateThemeIcon();
+render();
+</script>
+</body>
+</html>
